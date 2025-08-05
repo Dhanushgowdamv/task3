@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Tic Tac Toe - Enhanced</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      font-family: 'Segoe UI', sans-serif;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background: linear-gradient(to right bottom, #7f7fd5, #86a8e7, #91eae4);
+      height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .container {
+      background: rgba(255, 255, 255, 0.12);
+      backdrop-filter: blur(12px);
+      border-radius: 20px;
+      padding: 2rem;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+      text-align: center;
+      max-width: 370px;
+      animation: fadeIn 0.8s ease-in-out;
+    }
+
+    h1 {
+      color: #ffffff;
+      margin-bottom: 1rem;
+      font-weight: 600;
+      text-shadow: 1px 1px 2px #00000030;
+    }
+
+    .board {
+      display: grid;
+      grid-template-columns: repeat(3, 100px);
+      grid-gap: 12px;
+      margin: 1rem auto;
+    }
+
+    .cell {
+      width: 100px;
+      height: 100px;
+      background: rgba(255, 255, 255, 0.2);
+      border-radius: 16px;
+      font-size: 2.8rem;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: transform 0.25s ease, background 0.3s ease;
+      box-shadow: inset 0 0 10px #ffffff10;
+    }
+
+    .cell:hover {
+      transform: scale(1.08);
+      background-color: rgba(255, 255, 255, 0.35);
+    }
+
+    .cell.pop {
+      animation: popIn 0.3s ease forwards;
+    }
+
+    .status {
+      color: #fff;
+      font-weight: bold;
+      margin: 1rem 0;
+      min-height: 26px;
+      transition: all 0.3s ease;
+    }
+
+    .restart {
+      background: #ffffff33;
+      border: none;
+      padding: 0.7rem 1.6rem;
+      color: white;
+      font-size: 1rem;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: transform 0.3s ease, background 0.3s ease;
+    }
+
+    .restart:hover {
+      transform: scale(1.05);
+      background: #ffffff55;
+    }
+
+    .winner {
+      animation: glow 1.5s infinite ease-in-out;
+      color: #ffff99;
+      font-weight: bold;
+    }
+
+    @keyframes popIn {
+      0% {
+        transform: scale(0.2);
+        opacity: 0.3;
+      }
+      100% {
+        transform: scale(1);
+        opacity: 1;
+      }
+    }
+
+    @keyframes glow {
+      0% {
+        box-shadow: 0 0 10px #fff78a, 0 0 20px #fff78a;
+      }
+      50% {
+        box-shadow: 0 0 20px #ffffcc, 0 0 30px #ffffcc;
+      }
+      100% {
+        box-shadow: 0 0 10px #fff78a, 0 0 20px #fff78a;
+      }
+    }
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(-10px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Tic Tac Toe ✨</h1>
+    <div class="board" id="board">
+      <!-- Cells added by JS -->
+    </div>
+    <div class="status" id="status">Player X's turn</div>
+    <button class="restart" id="restart">🔄 Restart</button>
+  </div>
+
+  <script>
+    const board = document.getElementById('board');
+    const statusText = document.getElementById('status');
+    const restartBtn = document.getElementById('restart');
+
+    let currentPlayer = 'X';
+    let cells = [];
+    let gameActive = true;
+
+    function createBoard() {
+      board.innerHTML = '';
+      cells = [];
+      for (let i = 0; i < 9; i++) {
+        const cell = document.createElement('div');
+        cell.classList.add('cell');
+        cell.dataset.index = i;
+        cell.addEventListener('click', handleCellClick);
+        board.appendChild(cell);
+        cells.push(cell);
+      }
+      gameActive = true;
+      currentPlayer = 'X';
+      statusText.textContent = `Player ${currentPlayer}'s turn`;
+    }
+
+    function handleCellClick(e) {
+      const cell = e.target;
+      const index = cell.dataset.index;
+
+      if (!gameActive || cell.textContent !== '') return;
+
+      cell.textContent = currentPlayer;
+      cell.classList.add('pop');
+
+      const winCombo = checkWinner();
+      if (winCombo) {
+        highlightWinner(winCombo);
+        statusText.textContent = `🎉 Player ${currentPlayer} wins!`;
+        gameActive = false;
+      } else if (cells.every(cell => cell.textContent !== '')) {
+        statusText.textContent = "😶 It's a draw!";
+        gameActive = false;
+      } else {
+        currentPlayer = currentPlayer === 'X' ? 'O' : 'X';
+        statusText.textContent = `Player ${currentPlayer}'s turn`;
+      }
+    }
+
+    function checkWinner() {
+      const winPatterns = [
+        [0,1,2], [3,4,5], [6,7,8],
+        [0,3,6], [1,4,7], [2,5,8],
+        [0,4,8], [2,4,6],
+      ];
+
+      for (let pattern of winPatterns) {
+        const [a, b, c] = pattern;
+        if (
+          cells[a].textContent &&
+          cells[a].textContent === cells[b].textContent &&
+          cells[a].textContent === cells[c].textContent
+        ) {
+          return pattern;
+        }
+      }
+      return null;
+    }
+
+    function highlightWinner(indices) {
+      indices.forEach(i => {
+        cells[i].classList.add('winner');
+      });
+    }
+
+    restartBtn.addEventListener('click', createBoard);
+
+    // Initialize board
+    createBoard();
+  </script>
+</body>
+</html>
